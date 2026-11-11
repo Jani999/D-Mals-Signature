@@ -1,7 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'app_state.dart';
 import 'auth_service.dart';
 import 'login.dart';
 import 'order_history.dart';
@@ -10,6 +9,7 @@ import 'points.dart';
 import 'minigame/minigame_page.dart';
 import 'minigame/minigame_repository.dart';
 import 'notifications_page.dart';
+import 'custom_bread.dart';
 
 class ProfilePage extends StatefulWidget {
   final VoidCallback? onUpdate;
@@ -458,6 +458,9 @@ class _ProfilePageState extends State<ProfilePage> {
               c: c, onTap: _openChangePassword),
           _menuItem(Icons.history_rounded, 'Riwayat Pesanan',
               c: c, onTap: () => _fadeTo(const OrderHistoryPage())),
+          _menuItem(Icons.bakery_dining_outlined, 'Custom Roti',
+              c: c,
+              onTap: () => _fadeTo(CustomBreadPage(onUpdate: _refresh))),
         ]),
         const SizedBox(height: 12),
 
