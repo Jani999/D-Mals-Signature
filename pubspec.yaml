@@ -13,6 +13,7 @@ dependencies:
   path_provider: ^2.1.2
   supabase_flutter: ^2.0.0
   flutter_native_splash: ^2.4.1
+  flutter_svg: ^2.3.3
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -39,5 +40,6 @@ flutter:
   uses-material-design: true
   assets:
     - assets/icon/
+    - assets/pets/
     - assets/image/POJOK MANIS/
     - assets/image/POJOK DAGING/
