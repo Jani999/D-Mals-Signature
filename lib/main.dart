@@ -11,7 +11,10 @@ import 'profile.dart';
 import 'login.dart';
 import 'theme_manager.dart';
 import 'splash_screen.dart';
-import 'gacha.dart';
+import 'minigame/minigame_demo.dart';
+import 'minigame/minigame_page.dart';
+import 'minigame/minigame_repository.dart';
+import 'rewards_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -151,7 +154,9 @@ class RotianApp extends StatelessWidget {
         darkTheme: ThemeManager.darkTheme,
         themeMode:
             ThemeManager.instance.isDark ? ThemeMode.dark : ThemeMode.light,
-        home: const SplashScreen(nextPage: HomePage()),
+        home: kMinigameDemo
+            ? const MinigameDemoHome()
+            : const SplashScreen(nextPage: HomePage()),
       ),
     );
   }
@@ -165,7 +170,33 @@ class HomePage extends StatefulWidget {
   State<HomePage> createState() => _HomePageState();
 }
 
-class _HomePageState extends State<HomePage> {
+class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _syncRewards();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  // Saldo poin & badge notifikasi ikut segar saat app kembali dibuka.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _syncRewards();
+  }
+
+  void _syncRewards() {
+    if (!AuthService.instance.isLoggedIn) return;
+    RewardsService.instance.watchBalance();
+    RewardsService.instance.getPointsBalance();
+    MinigameRepository.instance.refreshUnread();
+  }
+
   static const _categoryTabs = [
     'Semua',
     'Pojok Manis',
@@ -319,14 +350,14 @@ class _HomePageState extends State<HomePage> {
                 style: TextStyle(fontSize: 13, color: c.textMuted)),
           ]),
           Row(children: [
-            // Tombol Kedai Gacha
+            // Tombol Minigame (dulu Kedai Gacha)
             GestureDetector(
               onTap: () {
                 if (auth.isLoggedIn) {
                   Navigator.push(
                     context,
                     PageRouteBuilder(
-                      pageBuilder: (ctx, a, __) => const GachaPage(),
+                      pageBuilder: (ctx, a, __) => const MinigamePage(),
                       transitionsBuilder: (ctx2, a, _s, child) =>
                           FadeTransition(
                         opacity: CurvedAnimation(
@@ -341,7 +372,10 @@ class _HomePageState extends State<HomePage> {
                     context,
                     MaterialPageRoute(builder: (ctx) => const LoginPage()),
                   ).then((ok) {
-                    if (ok == true) setState(() {});
+                    if (ok == true) {
+                      _syncRewards();
+                      setState(() {});
+                    }
                   });
                 }
               },
@@ -362,7 +396,10 @@ class _HomePageState extends State<HomePage> {
                   ],
                 ),
                 child: Center(
-                  child: Text('🎰', style: const TextStyle(fontSize: 22)),
+                  child: Icon(Icons.pets_rounded,
+                      size: 22,
+                      color: c.primary,
+                      semanticLabel: 'Minigame'),
                 ),
               ),
             ),
@@ -388,11 +425,14 @@ class _HomePageState extends State<HomePage> {
                     context,
                     MaterialPageRoute(builder: (ctx) => const LoginPage()),
                   ).then((ok) {
-                    if (ok == true) setState(() {});
+                    if (ok == true) {
+                      _syncRewards();
+                      setState(() {});
+                    }
                   });
                 }
               },
-              child: Stack(children: [
+              child: Stack(clipBehavior: Clip.none, children: [
                 CircleAvatar(
                   radius: 24,
                   backgroundColor: c.accent,
@@ -414,6 +454,31 @@ class _HomePageState extends State<HomePage> {
                           : Icon(Icons.person_outline_rounded,
                               color: c.primary, size: 26))
                       : null,
+                ),
+                // Badge notifikasi belum dibaca (menu ada di halaman profil)
+                Positioned(
+                  top: -2,
+                  right: -2,
+                  child: ValueListenableBuilder<int>(
+                    valueListenable: MinigameRepository.instance.unread,
+                    builder: (_, unread, __) => unread == 0
+                        ? const SizedBox.shrink()
+                        : Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 5, vertical: 1),
+                            decoration: BoxDecoration(
+                              color: c.errorRed,
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(color: c.background, width: 2),
+                            ),
+                            child: Text(unread > 9 ? '9+' : '$unread',
+                                semanticsLabel: '$unread notifikasi belum dibaca',
+                                style: const TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w800,
+                                    color: Colors.white)),
+                          ),
+                  ),
                 ),
                 Positioned(
                   bottom: 0,

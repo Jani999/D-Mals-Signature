@@ -244,13 +244,13 @@ class _GachaPageState extends State<GachaPage>
         const SizedBox(width: 16),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Kedai Gacha 🎰',
+            Text('Roda Tiket 🎫',
                 style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
                     color: c.primary,
                     letterSpacing: -0.5)),
-            Text('Putar & menangkan poin',
+            Text('Bagian dari Minigame · putar & menangkan poin',
                 style: TextStyle(fontSize: 11, color: c.textMuted)),
           ]),
         ),

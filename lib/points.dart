@@ -24,11 +24,19 @@ class _PointsPageState extends State<PointsPage>
   void initState() {
     super.initState();
     _tabCtrl = TabController(length: 3, vsync: this);
+    _rs.balance.addListener(_onBalance);
     _load();
+  }
+
+  // Saldo ikut berubah saat poin dipakai/didapat di Minigame (tanpa reload).
+  void _onBalance() {
+    final b = _rs.balance.value;
+    if (b != null && b != _balance && mounted) setState(() => _balance = b);
   }
 
   @override
   void dispose() {
+    _rs.balance.removeListener(_onBalance);
     _tabCtrl.dispose();
     super.dispose();
   }
@@ -321,6 +329,9 @@ class _PointsPageState extends State<PointsPage>
   String _typeLabel(String type) => switch (type) {
         'earn_order' => 'Poin dari pembelian',
         'earn_gacha' => 'Poin dari gacha',
+        'pet_claim' => 'Hasil merawat pet',
+        'gacha_1x' => 'Gacha pet 1x',
+        'gacha_10x' => 'Gacha pet 10x',
         'redeem_voucher' => 'Tukar voucher',
         _ => 'Penyesuaian poin',
       };

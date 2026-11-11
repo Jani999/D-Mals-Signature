@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'auth_service.dart';
 
@@ -191,6 +192,46 @@ class RewardsService {
   RewardsService._();
   static final instance = RewardsService._();
 
+  // ── Saldo poin bersama (Poin & Reward + Minigame) ──────────────────────────
+  // Semua tampilan saldo mendengarkan notifier ini supaya sinkron tanpa reload.
+  final balance = ValueNotifier<int?>(null);
+  RealtimeChannel? _walletChannel;
+
+  /// Dengarkan perubahan points_wallet milik user secara real time.
+  /// Dipanggil ulang aman; kalau realtime belum aktif di proyek Supabase,
+  /// saldo tetap disegarkan setelah tiap aksi & saat app kembali dibuka.
+  void watchBalance() {
+    final user = AuthService.instance.currentUser;
+    if (user == null) {
+      stopWatchingBalance();
+      return;
+    }
+    if (_walletChannel != null) return;
+    _walletChannel = _sb
+        .channel('points_wallet:${user.id}')
+        .onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'points_wallet',
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: 'user_id',
+            value: user.id,
+          ),
+          callback: (payload) {
+            final b = payload.newRecord['balance'];
+            if (b is num) balance.value = b.toInt();
+          },
+        )
+        .subscribe();
+  }
+
+  void stopWatchingBalance() {
+    final ch = _walletChannel;
+    _walletChannel = null;
+    if (ch != null) _sb.removeChannel(ch);
+  }
+
   // ── Helper: hitung poin dari total belanja (priceValue dalam ribuan) ───────
   int calculatePoints(int totalPriceInThousands) =>
       totalPriceInThousands * kPointsPerThousand;
@@ -205,7 +246,9 @@ class RewardsService {
           .select('balance')
           .eq('user_id', user.id)
           .maybeSingle();
-      return data?['balance'] ?? 0;
+      final value = (data?['balance'] ?? 0) as int;
+      balance.value = value;
+      return value;
     } catch (e) {
       print('❌ getPointsBalance error: $e');
       return 0;
@@ -398,6 +441,7 @@ class RewardsService {
         'code': code,
       });
 
+      balance.value = newBalance;
       return (success: true, message: 'Voucher berhasil ditukar! Kode: $code');
     } catch (e) {
       print('❌ redeemVoucher error: $e');

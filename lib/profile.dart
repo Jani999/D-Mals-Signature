@@ -7,7 +7,9 @@ import 'login.dart';
 import 'order_history.dart';
 import 'theme_manager.dart';
 import 'points.dart';
-import 'gacha.dart';
+import 'minigame/minigame_page.dart';
+import 'minigame/minigame_repository.dart';
+import 'notifications_page.dart';
 
 class ProfilePage extends StatefulWidget {
   final VoidCallback? onUpdate;
@@ -463,15 +465,21 @@ class _ProfilePageState extends State<ProfilePage> {
         _menuGroup(c, [
           _menuItem(Icons.toll_outlined, 'Poin & Reward',
               c: c, onTap: () => _fadeTo(const PointsPage())),
-          _menuItem(Icons.casino_outlined, 'Kedai Gacha',
-              c: c, onTap: () => _fadeTo(const GachaPage())),
+          _menuItem(Icons.pets_outlined, 'Minigame',
+              c: c, onTap: () => _fadeTo(const MinigamePage())),
         ]),
         const SizedBox(height: 12),
 
         // Menu lainnya
         _menuGroup(c, [
-          _menuItem(Icons.notifications_outlined, 'Notifikasi',
-              c: c, onTap: () => _comingSoon('Notifikasi', c)),
+          ValueListenableBuilder<int>(
+            valueListenable: MinigameRepository.instance.unread,
+            builder: (_, unread, __) => _menuItem(
+                Icons.notifications_outlined, 'Notifikasi',
+                c: c,
+                badge: unread,
+                onTap: () => _fadeTo(const NotificationsPage())),
+          ),
           _menuItem(Icons.help_outline_rounded, 'Bantuan & FAQ',
               c: c, onTap: () => _comingSoon('Bantuan', c)),
           _menuItem(Icons.info_outline_rounded, 'Tentang Aplikasi',
@@ -505,7 +513,10 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   Widget _menuItem(IconData icon, String label,
-      {required AdaptiveColors c, Color? color, required VoidCallback onTap}) {
+      {required AdaptiveColors c,
+      Color? color,
+      int badge = 0,
+      required VoidCallback onTap}) {
     final cl = color ?? c.primary;
     return GestureDetector(
       onTap: onTap,
@@ -526,6 +537,19 @@ class _ProfilePageState extends State<ProfilePage> {
               child: Text(label,
                   style: TextStyle(
                       fontSize: 14, fontWeight: FontWeight.w500, color: cl))),
+          if (badge > 0)
+            Container(
+              margin: const EdgeInsets.only(right: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+              decoration: BoxDecoration(
+                  color: c.errorRed, borderRadius: BorderRadius.circular(10)),
+              child: Text(badge > 99 ? '99+' : '$badge',
+                  semanticsLabel: '$badge belum dibaca',
+                  style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white)),
+            ),
           Icon(Icons.chevron_right_rounded, color: c.textMuted, size: 20),
         ]),
       ),

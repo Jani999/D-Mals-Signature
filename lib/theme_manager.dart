@@ -124,4 +124,25 @@ class AdaptiveColors {
 
   // Warna khusus untuk bottom nav, summary bar, dll
   Color get navBg => isDark ? const Color(0xFF231810) : Colors.white;
+
+  // ── Tier pet (Minigame) — diredam agar serasi dengan cokelat/krem brand ──
+  Color get tierCommon => const Color(0xFF5E9E5A);
+  Color get tierRare => const Color(0xFF4A7FC1);
+  Color get tierLegendA => const Color(0xFFF6C445);
+  Color get tierLegendB => const Color(0xFFE9842F);
+  List<Color> get tierLegendGradient => [tierLegendA, tierLegendB];
+
+  // ── Dunia Minigame (pengecualian tematik: langit & pulau melayang) ──────
+  List<Color> get skyGradient => isDark
+      ? const [Color(0xFF1F2B45), Color(0xFF3A3352)]
+      : const [Color(0xFF9FD3F0), Color(0xFFE6F4FB)];
+  Color get islandGrass =>
+      isDark ? const Color(0xFF4F7A45) : const Color(0xFF8CC26A);
+  Color get islandGrassEdge =>
+      isDark ? const Color(0xFF3E6337) : const Color(0xFF6FA552);
+  Color get islandSoil =>
+      isDark ? const Color(0xFF4A3322) : const Color(0xFF8D5A35);
+  Color get islandSoilDark =>
+      isDark ? const Color(0xFF33231A) : const Color(0xFF6B4226);
+  Color get cloud => isDark ? const Color(0x33FFFFFF) : const Color(0xCCFFFFFF);
 }
