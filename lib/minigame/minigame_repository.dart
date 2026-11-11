@@ -57,6 +57,12 @@ class SupabaseMinigameRepository extends MinigameRepository {
     try {
       return await _sb.rpc(fn, params: params) as T;
     } on PostgrestException catch (e) {
+      // PGRST202/PGRST205 = fungsi/tabel belum ada → migrasi belum dijalankan.
+      if (e.code == 'PGRST202' || e.code == 'PGRST205') {
+        throw const MinigameException(
+            'Minigame belum aktif di server. Admin perlu menjalankan migrasi '
+            'database Minigame terlebih dahulu.');
+      }
       final key = _errors.keys
           .firstWhere((k) => e.message.contains(k), orElse: () => '');
       throw MinigameException(_errors[key] ??
